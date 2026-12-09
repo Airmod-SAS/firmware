@@ -2,9 +2,9 @@ name: Publier la page des firmwares
 
 on:
   schedule:
-    - cron: "17 5 * * *"      # chaque jour à 05:17 UTC
+    - cron: "*/15 * * * *"    # vérifie les releases des forks toutes les 15 minutes
   workflow_dispatch:           # lancement manuel
-  repository_dispatch:         # déclenchement depuis un fork lors d'une release
+  repository_dispatch:         # déclenchement externe possible (type firmware-release)
     types: [firmware-release]
   push:
     branches: [main]
@@ -13,27 +13,62 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write               # pour maintenir le cron actif (voir dernière étape)
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  PAGE_URL: https://airmod-sas.github.io/firmware
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/configure-pages@v5
+
       - name: Générer la page
         run: python3 scripts/build_page.py --out _site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/upload-pages-artifact@v4
+
+      - name: Comparer avec la page en ligne
+        id: diff
+        run: |
+          # Un push ou un lancement manuel republie toujours (modif. du script ou du gabarit).
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if curl -sf "$PAGE_URL/releases.json" -o deployed.json && cmp -s deployed.json _site/releases.json; then
+            echo "Aucune nouvelle release : pas de republication."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Releases modifiées : republication."
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
+      # GitHub désactive les workflows planifiés d'un dépôt public après 60 jours
+      # sans activité ; le réactiver à chaque run repousse cette échéance.
+      - name: Maintenir le cron actif
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   deploy:
     needs: build
+    if: needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

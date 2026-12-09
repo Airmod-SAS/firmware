@@ -7,7 +7,8 @@ Page publique qui rassemble les releases des forks Airmod (Betaflight, ArduPilot
 
 - `sources.json` liste les dépôts lus.
 - `scripts/build_page.py` lit leurs releases via l'API GitHub et génère `index.html` (et `releases.json`) à partir de `template.html`.
-- `.github/workflows/pages.yml` publie la page sur GitHub Pages : chaque jour, à chaque push sur `main`, à la demande (onglet Actions → *Run workflow*) et sur un événement `repository_dispatch` de type `firmware-release`.
+- `.github/workflows/pages.yml` vérifie les releases **toutes les 15 minutes** et ne republie la page que si elles ont changé (comparaison avec `releases.json` en ligne). Il republie aussi systématiquement à chaque push sur `main` et à la demande (onglet Actions → *Run workflow*). Un événement `repository_dispatch` de type `firmware-release` peut aussi le déclencher.
+- Aucune modification n'est nécessaire dans les forks : une nouvelle release apparaît sur la page en 15 minutes environ (le cron GitHub peut parfois prendre un peu de retard).
 
 ## Nommage des fichiers de release
 
