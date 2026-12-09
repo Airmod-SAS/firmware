@@ -1,0 +1,4 @@
+[
+  { "repo": "Airmod-SAS/betaflight", "firmware": "Betaflight" },
+  { "repo": "Airmod-SAS/ardupilot", "firmware": "ArduPilot" }
+]
