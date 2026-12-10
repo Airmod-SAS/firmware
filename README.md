@@ -1,6 +1,6 @@
 # Firmwares Airmod
 
-Page publique qui rassemble les releases des forks Airmod (Betaflight, ArduPilot), classées par carte :
+Page publique qui rassemble les releases des forks Airmod (Betaflight, INAV, ArduPilot), classées par logiciel, puis par carte, puis par release :
 **https://airmod-sas.github.io/firmware/**
 
 ## Fonctionnement
@@ -12,20 +12,20 @@ Page publique qui rassemble les releases des forks Airmod (Betaflight, ArduPilot
 
 ## Nommage des fichiers de release
 
-Pour qu'un fichier soit rangé sous la bonne carte, son nom doit suivre :
+Chaque release Airmod suit la convention de nommage de son projet open source, sans renommage propre à Airmod. La clé `naming` de `sources.json` indique la convention à appliquer :
 
-```
-<firmware>_<version>_<MCU>_<CARTE>[_<suffixe>].<ext>
-betaflight_4.5.5_STM32F405_AIRDRONEF405.hex
-ardupilot_4.6.0_STM32H743_AIRDRONEH7_copter.apj
-```
+| Logiciel | Convention upstream | Exemple | Carte lue dans |
+|---|---|---|---|
+| Betaflight | `betaflight_<version>_<MCU>_<CARTE>[_<révision>].hex` (build par carte ; un build local ajoute la révision git) | `betaflight_4.5.5_STM32F405_AIRDRONEF405.hex` | le nom du fichier |
+| INAV | `inav_<version>_<CIBLE>.hex` | `inav_10.0.0-rc2_AIRDRONEF405.hex` | le nom du fichier |
+| ArduPilot | fichiers du build (`arducopter.apj`, `arducopter_with_bl.hex`...) | tag `AirdroneFC1H562-4.8.0-dev-rc2` | le début du tag, `<CARTE>-<version>` |
 
-Les autres fichiers apparaissent dans « Autres fichiers ». Les releases sans fichier sont ignorées.
+Les fichiers annexes d'une release (`SHA256SUMS`, notes de release...) sont rangés avec la carte de cette release. Une release dont aucun fichier n'indique la carte apparaît dans « Autres fichiers » de son logiciel. Les releases sans fichier sont ignorées.
 Une release est marquée « Pré-version » si elle est cochée *pre-release* sur GitHub ou si son tag contient `rc`, `beta`, `alpha` ou `dev`.
 
 ## Ajouter un dépôt
 
-Ajouter une ligne dans `sources.json`, puis pousser sur `main`.
+Ajouter une ligne dans `sources.json` (dépôt, nom du logiciel affiché, convention `naming`), puis pousser sur `main`. L'ordre des lignes est l'ordre des logiciels sur la page. Un dépôt qui n'existe pas encore est ignoré.
 
 ## Générer en local
 

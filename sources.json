@@ -1,4 +1,5 @@
 [
-  { "repo": "Airmod-SAS/betaflight", "firmware": "Betaflight" },
-  { "repo": "Airmod-SAS/ardupilot", "firmware": "ArduPilot" }
+  {"repo": "Airmod-SAS/betaflight", "firmware": "Betaflight", "naming": "betaflight"},
+  {"repo": "Airmod-SAS/inav", "firmware": "INAV", "naming": "inav"},
+  {"repo": "Airmod-SAS/ardupilot", "firmware": "ArduPilot", "naming": "ardupilot"}
 ]

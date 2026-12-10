@@ -19,7 +19,7 @@
   h2 { margin:32px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--line); }
   h3 { margin:16px 0 8px; font-size:1.05rem; }
   a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
-  nav { margin:12px 0; }
+  nav { margin:12px 0; } nav ul { margin:0; padding-left:18px; }
   .muted { color:var(--muted); font-weight:normal; } .small { font-size:.85em; }
   .scroll { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; background:var(--card);
@@ -39,7 +39,7 @@
 <body>
 <main>
   <h1>Firmwares Airmod</h1>
-  <p class="muted">Firmwares adaptés aux cartes Airmod, classés par carte.</p>
+  <p class="muted">Firmwares adaptés aux cartes Airmod, classés par logiciel, puis par carte et par release.</p>
   <nav>{{NAV}}</nav>
   {{SECTIONS}}
   <footer>Page générée le {{GENERATED}} depuis les releases GitHub
